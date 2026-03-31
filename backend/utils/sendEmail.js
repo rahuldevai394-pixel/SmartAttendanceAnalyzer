@@ -11,6 +11,10 @@ const createTransporter = () => {
       pass: process.env.SMTP_PASSWORD,
     },
     tls: { rejectUnauthorized: process.env.NODE_ENV === 'production' },
+    // Prevent hanging on slow/unreachable SMTP servers
+    connectionTimeout: 5000,  // 5 seconds
+    greetingTimeout: 5000,   // 5 seconds
+    socketTimeout: 5000,     // 5 seconds
   });
 };
 

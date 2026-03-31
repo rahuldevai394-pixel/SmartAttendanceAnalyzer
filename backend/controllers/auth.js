@@ -50,22 +50,28 @@ exports.register = asyncHandler(async (req, res, next) => {
 
   const user = await User.create({ name, email, password, role: role || 'teacher', department, employeeId });
 
-  // Send verification email
-  try {
-    const verificationToken = user.getEmailVerificationToken();
-    await user.save({ validateBeforeSave: false });
+  // Send verification email in background (non-blocking)
+  // This prevents slow SMTP from blocking the registration response
+  const sendVerificationEmail = async () => {
+    try {
+      const verificationToken = user.getEmailVerificationToken();
+      await user.save({ validateBeforeSave: false });
 
-    const verificationUrl = `${process.env.CLIENT_URL}/verify-email/${verificationToken}`;
-    await sendEmail({
-      email: user.email,
-      subject: 'Email Verification - Attendance Analyzer',
-      template: 'emailVerification',
-      data: { name: user.name, verificationUrl },
-    });
-  } catch (emailErr) {
-    logger.warn(`Verification email failed for ${user.email}: ${emailErr.message}`);
-    // Don't block registration if email fails
-  }
+      const verificationUrl = `${process.env.CLIENT_URL}/verify-email/${verificationToken}`;
+      await sendEmail({
+        email: user.email,
+        subject: 'Email Verification - Attendance Analyzer',
+        template: 'emailVerification',
+        data: { name: user.name, verificationUrl },
+      });
+    } catch (emailErr) {
+      logger.warn(`Verification email failed for ${user.email}: ${emailErr.message}`);
+      // Don't block registration if email fails - user can verify later
+    }
+  };
+
+  // Fire and forget - don't await, let it run in background
+  sendVerificationEmail();
 
   sendTokenResponse(user, 201, res, 'Registration successful');
 });
