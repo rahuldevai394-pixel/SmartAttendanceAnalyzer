@@ -78,6 +78,8 @@ const UserSchema = new mongoose.Schema({
 
 // ─── Indexes ──────────────────────────────────────────────────────────────────
 UserSchema.index({ role: 1 });
+UserSchema.index({ email: 1 });  // Fast lookups for login/register
+UserSchema.index({ employeeId: 1 });  // Fast lookups if used in queries
 
 // ─── Virtual: Is account locked ───────────────────────────────────────────────
 UserSchema.virtual('isLocked').get(function () {
