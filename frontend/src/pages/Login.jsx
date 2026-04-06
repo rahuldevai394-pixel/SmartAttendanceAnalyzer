@@ -108,13 +108,6 @@ export default function Login() {
           <h2 className="text-2xl font-bold text-slate-100 mb-1">Welcome back</h2>
           <p className="text-sm text-slate-500 mb-8">Sign in to your account to continue</p>
 
-          {/* Demo credentials notice */}
-          <div className="card p-3 mb-6 border-indigo-500/20 bg-indigo-500/5">
-            <p className="text-xs text-indigo-400 font-medium mb-1">Demo Credentials</p>
-            <p className="text-xs text-slate-500 font-mono">admin@demo.com / Admin@1234</p>
-            <p className="text-xs text-slate-500 font-mono">teacher@demo.com / Teacher@1234</p>
-          </div>
-
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label className="label">Email address</label>
